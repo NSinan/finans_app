@@ -1,0 +1,29 @@
+/* 🔥 ADMIN MODERNLEŞTİRME */
+
+/* HEADER */
+#header {
+    background: linear-gradient(90deg, #667eea, #764ba2);
+}
+
+/* BUTON */
+.button, input[type=submit] {
+    background: #4CAF50 !important;
+    border-radius: 8px !important;
+    border: none !important;
+}
+
+.button:hover {
+    background: #45a049 !important;
+}
+
+/* INPUT */
+input, select, textarea {
+    border-radius: 6px !important;
+    padding: 6px !important;
+}
+
+/* KART GÖRÜNÜMÜ */
+.module {
+    border-radius: 10px !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}

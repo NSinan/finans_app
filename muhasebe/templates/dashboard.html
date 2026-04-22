@@ -1,0 +1,155 @@
+{% load humanize %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2f7;
+            padding: 30px;
+        }
+
+        .cards {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            flex: 1;
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .green { background: #2ecc71; }
+        .red { background: #e74c3c; }
+        .blue { background: #3498db; }
+
+        .charts {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .chart-box {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .net-positive { color: green; }
+        .net-negative { color: red; }
+    </style>
+</head>
+<body>
+
+<h1>📊 Dashboard</h1>
+
+<!-- 🔍 FİLTRE -->
+<form method="get">
+    <select name="ay">
+        <option value="">Tüm Aylar</option>
+        <option value="1" {% if secili_ay == "1" %}selected{% endif %}>Ocak</option>
+        <option value="2" {% if secili_ay == "2" %}selected{% endif %}>Şubat</option>
+        <option value="3" {% if secili_ay == "3" %}selected{% endif %}>Mart</option>
+        <option value="4" {% if secili_ay == "4" %}selected{% endif %}>Nisan</option>
+        <option value="5" {% if secili_ay == "5" %}selected{% endif %}>Mayıs</option>
+        <option value="6" {% if secili_ay == "6" %}selected{% endif %}>Haziran</option>
+    </select>
+    <button type="submit">Filtrele</button>
+</form>
+
+<!-- 💰 KART -->
+<div class="cards">
+    <div class="card green">Gelir<br>{{ toplam_gelir|intcomma }}</div>
+    <div class="card red">Gider<br>{{ toplam_gider|intcomma }}</div>
+    <div class="card blue">Bakiye<br>{{ bakiye|intcomma }}</div>
+</div>
+
+<!-- 📊 GRAFİK -->
+<div class="charts">
+    <div class="chart-box">
+        <canvas id="barChart"></canvas>
+    </div>
+    <div class="chart-box">
+        <canvas id="pieChart"></canvas>
+    </div>
+</div>
+
+<!-- 📅 TABLO -->
+<table>
+<tr>
+    <th>Ay</th>
+    <th>Gelir</th>
+    <th>Gider</th>
+    <th>Net</th>
+</tr>
+
+{% for ay in ay_listesi %}
+<tr>
+    <td>{{ ay.ay }}</td>
+    <td>{{ ay.gelir|intcomma }}</td>
+    <td>{{ ay.gider|intcomma }}</td>
+    <td class="{% if ay.net >= 0 %}net-positive{% else %}net-negative{% endif %}">
+        {{ ay.net|intcomma }}
+    </td>
+</tr>
+{% endfor %}
+
+</table>
+
+<script>
+new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+        labels: [{% for ay in ay_listesi %}"{{ ay.ay }}",{% endfor %}],
+        datasets: [
+            {
+                label: 'Gelir',
+                data: [{% for ay in ay_listesi %}{{ ay.gelir }},{% endfor %}],
+                backgroundColor: 'green'
+            },
+            {
+                label: 'Gider',
+                data: [{% for ay in ay_listesi %}{{ ay.gider }},{% endfor %}],
+                backgroundColor: 'red'
+            }
+        ]
+    }
+});
+
+new Chart(document.getElementById('pieChart'), {
+    type: 'pie',
+    data: {
+        labels: [{% for g in gider_dagilimi %}"{{ g.kategori__ad }}",{% endfor %}],
+        datasets: [{
+            data: [{% for g in gider_dagilimi %}{{ g.toplam }},{% endfor %}]
+        }]
+    }
+});
+</script>
+
+</body>
+</html>

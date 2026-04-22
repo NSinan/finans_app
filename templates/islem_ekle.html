@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>İşlem Ekle</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <div class="card shadow-lg p-4">
+        <h3 class="mb-4">➕ Yeni İşlem Ekle</h3>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Tip</label>
+                    {{ form.tip }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Kategori</label>
+                    {{ form.kategori }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Hesap</label>
+                    {{ form.hesap }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Tutar</label>
+                    {{ form.tutar }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Tarih</label>
+                    {{ form.tarih }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Vade</label>
+                    {{ form.vade }}
+                </div>
+
+                <div class="col-12 mb-3">
+                    <label>Açıklama</label>
+                    {{ form.aciklama }}
+                </div>
+
+                <div class="col-12 mb-3">
+                    <label>Kaynak</label>
+                    {{ form.kaynak }}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100">
+                💾 Kaydet
+            </button>
+
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const tipSelect = document.getElementById("id_tip");
+    const kategoriSelect = document.getElementById("id_kategori");
+
+    tipSelect.addEventListener("change", function () {
+        const tip = this.value;
+
+        fetch(`/kategori-getir/?tip=${tip}`)
+            .then(response => response.json())
+            .then(data => {
+                kategoriSelect.innerHTML = '<option value="">---------</option>';
+
+                data.forEach(item => {
+                    const option = document.createElement("option");
+                    option.value = item.id;
+                    option.textContent = item.ad;
+                    kategoriSelect.appendChild(option);
+                });
+            });
+    });
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const input = document.querySelector("input[name='tutar']");
+
+    input.addEventListener("input", function () {
+        let value = input.value.replace(/\D/g, "");
+
+        if (value) {
+            input.value = new Intl.NumberFormat('tr-TR').format(value);
+        }
+    });
+
+    // form gönderilirken noktaları kaldır
+    input.form.addEventListener("submit", function () {
+        input.value = input.value.replace(/\./g, "");
+    });
+});
+</script>
